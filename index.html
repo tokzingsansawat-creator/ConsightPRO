@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consight Pro - Development Version</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; border-top: 8px solid #4A90E2; }
+        .hidden { display: none; }
+        .btn { background: #4A90E2; color: white; border: none; padding: 12px 25px; border-radius: 30px; cursor: pointer; font-size: 16px; width: 100%; transition: 0.3s; margin-top: 15px; }
+        .btn:hover { background: #357ABD; }
+        .btn-record { background: #E74C3C; }
+        .input-box { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; }
+        .result-info { text-align: left; background: #f9f9f9; padding: 15px; border-radius: 10px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="page1" class="card">
+        <h2 style="color: #4A90E2;">Consight Pro</h2>
+        <p>กรุณาเข้าสู่ระบบครูแนะแนว</p>
+        <input type="text" class="input-box" placeholder="ชื่อ-นามสกุล">
+        <input type="password" class="input-box" placeholder="รหัสผ่าน">
+        <button class="btn" onclick="showPage(2)">เข้าสู่ระบบ</button>
+    </div>
+
+    <div id="page2" class="card hidden">
+        <h3>บันทึกเสียงสนทนา</h3>
+        <p>ระบบพร้อมวิเคราะห์เสียงนักเรียนแล้ว</p>
+        <div style="font-size: 60px; margin: 20px;">🎤</div>
+        <button id="recBtn" class="btn btn-record" onclick="simulateRecording()">เริ่มบันทึกเสียง</button>
+    </div>
+
+    <div id="page3" class="card hidden">
+        <h3 style="color: #27AE60;">วิเคราะห์เรียบร้อย</h3>
+        <div class="result-info">
+            <p><strong>สรุปผล:</strong> นักเรียนมีภาวะกังวลเรื่องการปรับตัวเข้ากับเพื่อนใหม่</p>
+            <p><strong>อารมณ์ที่ตรวจพบ:</strong> <span style="color: #E67E22;">กังวล (Anxious)</span></p>
+        </div>
+        <button class="btn" style="background: #8E44AD;" onclick="alert('เดี๋ยวเราจะมาใส่ Dashboard กันตรงนี้ครับ!')">ดู Dashboard เชิงลึก</button>
+        <p style="margin-top:20px; color:#7f8c8d; cursor:pointer;" onclick="showPage(2)">← บันทึกใหม่อีกครั้ง</p>
+    </div>
+
+    <script>
+        function showPage(p) {
+            document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+            document.getElementById('page' + p).classList.remove('hidden');
+        }
+        function simulateRecording() {
+            const b = document.getElementById('recBtn');
+            b.innerText = "กำลังฟัง... (กดเพื่อหยุด)";
+            b.onclick = () => showPage(3);
+        }
+    </script>
+</body>
+</html>
+
