@@ -1,59 +1,373 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Consight Pro - Development Version</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Kanit', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; border-top: 8px solid #4A90E2; }
-        .hidden { display: none; }
-        .btn { background: #4A90E2; color: white; border: none; padding: 12px 25px; border-radius: 30px; cursor: pointer; font-size: 16px; width: 100%; transition: 0.3s; margin-top: 15px; }
-        .btn:hover { background: #357ABD; }
-        .btn-record { background: #E74C3C; }
-        .input-box { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; }
-        .result-info { text-align: left; background: #f9f9f9; padding: 15px; border-radius: 10px; margin-top: 20px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Consight - Student Insight (Responsive)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Kanit', sans-serif;
+      /* Theme: Dark Purple Atmosphere */
+      background: radial-gradient(circle at top left, #0f172a, #020617);
+      background-attachment: fixed;
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Card Style */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.5rem;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Input Field Style in Dark Mode */
+    .dark-input {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: white;
+      transition: all 0.3s ease;
+    }
+    .dark-input:focus {
+      border-color: #8b5cf6; /* Violet-500 */
+      outline: none;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+    }
+
+    /* Mic Button Animation - Responsive Size */
+    .mic-btn {
+      width: clamp(120px, 25vw, 180px); /* เธเธฃเธฑเธเธเธเธฒเธ”เนเธซเนเธขเธทเธ”เธซเธขเธธเนเธ */
+      height: clamp(120px, 25vw, 180px);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366F1, #d946ef);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.4);
+      position: relative;
+      transition: transform 0.2s;
+      flex-shrink: 0; /* เธเนเธญเธเธเธฑเธเธเธธเนเธกเธเธตเน */
+    }
+    .mic-btn:active { transform: scale(0.95); }
+    .mic-btn.recording { box-shadow: 0 0 50px rgba(239, 68, 68, 0.6); background: linear-gradient(135deg, #ef4444, #f97316); }
+    .mic-btn i { font-size: clamp(2.5rem, 5vw, 3.5rem); color: white; z-index: 10; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.6); }
+
+    /* Report Box Styles */
+    .report-box {
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      background: rgba(139, 92, 246, 0.05);
+      border-radius: 1rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .report-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #a78bfa; /* Violet-400 */
+      margin-bottom: 0.5rem;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+  </style>
 </head>
-<body>
+<body class="flex flex-col items-center justify-center p-4 lg:p-6 min-h-screen">
 
-    <div id="page1" class="card">
-        <h2 style="color: #4A90E2;">Consight Pro</h2>
-        <p>กรุณาเข้าสู่ระบบครูแนะแนว</p>
-        <input type="text" class="input-box" placeholder="ชื่อ-นามสกุล">
-        <input type="password" class="input-box" placeholder="รหัสผ่าน">
-        <button class="btn" onclick="showPage(2)">เข้าสู่ระบบ</button>
+  <div id="loginPage" class="w-full max-w-md glass-card p-6 md:p-8 flex flex-col items-center gap-6 animate-fade-in my-auto">
+    
+    <div class="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-violet-500/30 mb-2">
+      <i class="fa-solid fa-graduation-cap text-3xl md:text-4xl text-white"></i>
+    </div>
+    
+    <div class="text-center">
+      <h2 class="text-2xl font-bold text-white">เธฅเธเธ—เธฐเน€เธเธตเธขเธ</h2>
+      <p class="text-slate-400 text-sm">เธเธฃเธญเธเธเนเธญเธกเธนเธฅเน€เธเธทเนเธญเน€เธฃเธดเนเธกเนเธเนเธเธฒเธ</p>
     </div>
 
-    <div id="page2" class="card hidden">
-        <h3>บันทึกเสียงสนทนา</h3>
-        <p>ระบบพร้อมวิเคราะห์เสียงนักเรียนแล้ว</p>
-        <div style="font-size: 60px; margin: 20px;">🎤</div>
-        <button id="recBtn" class="btn btn-record" onclick="simulateRecording()">เริ่มบันทึกเสียง</button>
-    </div>
-
-    <div id="page3" class="card hidden">
-        <h3 style="color: #27AE60;">วิเคราะห์เรียบร้อย</h3>
-        <div class="result-info">
-            <p><strong>สรุปผล:</strong> นักเรียนมีภาวะกังวลเรื่องการปรับตัวเข้ากับเพื่อนใหม่</p>
-            <p><strong>อารมณ์ที่ตรวจพบ:</strong> <span style="color: #E67E22;">กังวล (Anxious)</span></p>
+    <form id="loginForm" class="w-full space-y-4">
+      <div>
+        <label class="text-xs text-slate-400 ml-2">เธเธทเนเธญ - เธเธฒเธกเธชเธเธธเธฅ</label>
+        <input type="text" id="inputName" required class="w-full p-3 rounded-xl dark-input" placeholder="เน€เธเนเธ เธเธฒเธขเนเธเธฃเธ—เน เธเธคเธ•เธ เธฒเธช">
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+           <label class="text-xs text-slate-400 ml-2">เธฃเธฐเธ”เธฑเธเธเธฑเนเธ</label>
+           <select id="inputClass" required class="w-full p-3 rounded-xl dark-input appearance-none">
+             <option value="" class="text-black">เน€เธฅเธทเธญเธเธเธฑเนเธ</option>
+             <option value="เธก.1" class="text-black">เธก.1</option>
+             <option value="เธก.2" class="text-black">เธก.2</option>
+             <option value="เธก.3" class="text-black">เธก.3</option>
+             <option value="เธก.4" class="text-black">เธก.4</option>
+             <option value="เธก.5" class="text-black">เธก.5</option>
+             <option value="เธก.6" class="text-black">เธก.6</option>
+           </select>
         </div>
-        <button class="btn" style="background: #8E44AD;" onclick="alert('เดี๋ยวเราจะมาใส่ Dashboard กันตรงนี้ครับ!')">ดู Dashboard เชิงลึก</button>
-        <p style="margin-top:20px; color:#7f8c8d; cursor:pointer;" onclick="showPage(2)">← บันทึกใหม่อีกครั้ง</p>
+        <div>
+           <label class="text-xs text-slate-400 ml-2">เธฃเธซเธฑเธชเธเธฃเธฐเธเธณเธ•เธฑเธง</label>
+           <input type="number" id="inputID" required class="w-full p-3 rounded-xl dark-input" placeholder="xxxxx">
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 pt-2">
+        <div class="flex items-center h-5">
+          <input id="consentCheck" type="checkbox" required class="w-5 h-5 border border-slate-500 rounded bg-slate-800 focus:ring-3 focus:ring-violet-300">
+        </div>
+        <label for="consentCheck" class="text-sm font-medium text-slate-300 leading-tight">
+          เธขเธญเธกเธฃเธฑเธ <a href="#" class="text-violet-400 underline">เธเนเธขเธเธฒเธขเธเธงเธฒเธกเน€เธเนเธเธชเนเธงเธเธ•เธฑเธง</a>
+        </label>
+      </div>
+
+      <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 rounded-xl text-white font-bold text-lg shadow-lg hover:brightness-110 transition-all active:scale-95 mt-4">
+        เน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธ
+      </button>
+    </form>
+  </div>
+
+
+  <div id="dashboardPage" class="hidden w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 h-auto lg:h-[90vh] pb-10 lg:pb-0">
+    
+    <div class="order-1 lg:col-span-5 glass-card p-6 flex flex-col items-center relative overflow-hidden shrink-0">
+      <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-violet-500/5 to-transparent pointer-events-none"></div>
+
+      <div class="w-full flex justify-between items-center mb-6 z-10">
+        <div class="flex items-center gap-2">
+          <div class="w-1.5 h-6 bg-fuchsia-500 rounded-full"></div>
+          <h2 class="text-lg font-bold">เธเธฑเธเธ—เธถเธเน€เธชเธตเธขเธ</h2>
+        </div>
+        <div class="text-[10px] md:text-xs font-mono text-slate-400 bg-slate-800/50 px-3 py-1 rounded-full">AI Mode</div>
+      </div>
+
+      <div class="w-full flex-1 flex flex-col justify-center items-center gap-4 z-10">
+        
+        <div class="py-4">
+            <button id="micBtn" class="mic-btn">
+            <i class="fa-solid fa-microphone"></i>
+            <span class="absolute inset-0 rounded-full border-2 border-white/30 animate-ping opacity-75 hidden" id="pulseRing"></span>
+            </button>
+        </div>
+        
+        <div class="text-center mb-2">
+          <h3 id="micLabel" class="text-xl font-bold text-white">เนเธ•เธฐเน€เธเธทเนเธญเน€เธฃเธดเนเธกเธเธนเธ”</h3>
+          <p id="statusText" class="text-slate-400 text-sm">เธฃเธฐเธเธเธเธฃเนเธญเธกเธฃเธฑเธเธเธฑเธเธเธฑเธเธซเธฒเธเธญเธเธเธธเธ“</p>
+        </div>
+
+        <div class="w-full bg-black/20 rounded-2xl p-4 border border-white/5 relative group">
+          <textarea id="result" class="w-full h-24 lg:h-32 bg-transparent text-slate-200 resize-none focus:outline-none custom-scroll placeholder-slate-600 text-sm md:text-base" placeholder="เธเธนเธ”เธซเธฃเธทเธญเธเธดเธกเธเนเธเนเธญเธเธงเธฒเธก..."></textarea>
+          <button onclick="clearText()" class="absolute bottom-2 right-4 text-xs text-slate-500 hover:text-red-400 p-1">
+            <i class="fa-solid fa-trash"></i> เธฅเนเธฒเธ
+          </button>
+        </div>
+
+        <button id="analyzeBtn" disabled class="w-full py-3.5 bg-slate-700 text-slate-400 rounded-xl font-bold text-base md:text-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-emerald-600 hover:text-white hover:shadow-[0_0_20px_rgba(16,185,129,0.4)] mt-2">
+          <i class="fa-solid fa-bolt"></i> <span class="hidden md:inline">เธเธฃเธฐเธกเธงเธฅเธเธฅ (Analyze)</span><span class="md:hidden">เธเธฃเธฐเธกเธงเธฅเธเธฅ</span>
+        </button>
+      </div>
     </div>
 
-    <script>
-        function showPage(p) {
-            document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
-            document.getElementById('page' + p).classList.remove('hidden');
-        }
-        function simulateRecording() {
-            const b = document.getElementById('recBtn');
-            b.innerText = "กำลังฟัง... (กดเพื่อหยุด)";
-            b.onclick = () => showPage(3);
-        }
-    </script>
-</body>
-</html>
 
+    <div class="order-2 lg:col-span-7 glass-card p-5 lg:p-6 flex flex-col relative overflow-hidden h-full">
+      
+      <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-4 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-tr from-slate-700 to-slate-600 border-2 border-slate-500 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-user text-xl md:text-3xl text-slate-300"></i>
+          </div>
+          <div class="overflow-hidden">
+            <h2 id="displayName" class="text-lg md:text-2xl font-bold text-white truncate">...</h2>
+            <div class="flex flex-wrap gap-2 text-xs md:text-sm text-slate-400 mt-1">
+              <span id="displayClass" class="bg-white/10 px-2 py-0.5 rounded whitespace-nowrap">เธเธฑเนเธ: -</span>
+              <span id="displayID" class="bg-white/10 px-2 py-0.5 rounded whitespace-nowrap">เธฃเธซเธฑเธช: -</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-right shrink-0 ml-2">
+          <div class="text-fuchsia-400 font-bold uppercase tracking-widest text-[10px] md:text-sm">Report</div>
+          <div id="currentDate" class="text-slate-500 text-[10px] md:text-xs"></div>
+        </div>
+      </div>
+
+      <div class="flex-1 lg:overflow-y-auto custom-scroll lg:pr-2 relative min-h-[300px]">
+        
+        <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center text-slate-600 space-y-4 opacity-50">
+          <i class="fa-solid fa-chart-pie text-5xl md:text-6xl"></i>
+          <p class="text-sm md:text-base">เธฃเธญเธเธฅเธเธฒเธฃเธงเธดเน€เธเธฃเธฒเธฐเธซเน...</p>
+        </div>
+
+        <div id="loadingState" class="hidden absolute inset-0 bg-slate-900/90 z-20 flex flex-col items-center justify-center rounded-xl">
+          <div class="w-10 h-10 md:w-12 md:h-12 border-4 border-violet-900 border-t-violet-400 rounded-full animate-spin mb-4"></div>
+          <p class="text-violet-300 animate-pulse text-sm md:text-base">เธเธณเธฅเธฑเธเธงเธดเน€เธเธฃเธฒเธฐเธซเน...</p>
+        </div>
+
+        <div id="reportContent" class="hidden space-y-4 pb-4">
+          
+          <div class="grid grid-cols-2 gap-3 md:gap-4 mb-2">
+            <div class="bg-slate-800/50 p-3 md:p-4 rounded-xl border border-slate-700 text-center">
+              <div class="text-[10px] md:text-xs text-slate-400 uppercase">เธเธงเธฒเธกเน€เธเธฃเธตเธขเธ”</div>
+              <div id="stressScore" class="text-xl md:text-2xl font-bold text-red-400 mt-1">- %</div>
+            </div>
+            <div class="bg-slate-800/50 p-3 md:p-4 rounded-xl border border-slate-700 text-center">
+               <div class="text-[10px] md:text-xs text-slate-400 uppercase">เธเธงเธฒเธกเธกเธฑเนเธเธเธ</div>
+               <div id="stabilityScore" class="text-xl md:text-2xl font-bold text-emerald-400 mt-1">- %</div>
+            </div>
+          </div>
+
+          <div class="report-box">
+            <label class="report-label"><i class="fa-solid fa-bullseye mr-2"></i>เนเธเนเธเธเธฑเธเธซเธฒ</label>
+            <p id="textCore" class="text-slate-300 text-sm leading-relaxed">-</p>
+          </div>
+
+          <div class="report-box">
+             <label class="report-label"><i class="fa-solid fa-magnifying-glass mr-2"></i>เธชเธฒเน€เธซเธ•เธธ</label>
+             <p id="textCause" class="text-slate-300 text-sm leading-relaxed">-</p>
+          </div>
+
+          <div class="report-box" style="border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.05);">
+             <label class="report-label" style="color: #34d399;"><i class="fa-solid fa-lightbulb mr-2"></i>เนเธเธงเธ—เธฒเธเนเธเนเนเธ</label>
+             <div id="textSolution" class="text-slate-300 text-sm space-y-2 pl-2">
+               -
+             </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-white/10">
+            <button onclick="window.print()" class="w-full py-3 rounded-lg border border-slate-600 text-slate-300 text-sm hover:bg-slate-800 hover:text-white transition-all font-bold">
+              <i class="fa-solid fa-print mr-2"></i> Export PDF
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // --- LOGIN LOGIC ---
+    const loginForm = document.getElementById('loginForm');
+    const loginPage = document.getElementById('loginPage');
+    const dashboardPage = document.getElementById('dashboardPage');
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('inputName').value;
+      const cls = document.getElementById('inputClass').value;
+      const id = document.getElementById('inputID').value;
+      const consent = document.getElementById('consentCheck').checked;
+
+      if(name && cls && id && consent) {
+        loginPage.classList.add('hidden');
+        dashboardPage.classList.remove('hidden');
+        dashboardPage.classList.add('animate-fade-in');
+        
+        // Use Grid display logic
+        dashboardPage.style.display = 'grid';
+        
+        document.getElementById('displayName').innerText = name;
+        document.getElementById('displayClass').innerText = "เธเธฑเนเธ: " + cls;
+        document.getElementById('displayID').innerText = "เธฃเธซเธฑเธช: " + id;
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('th-TH', { year:'numeric', month:'long', day:'numeric'});
+      }
+    });
+
+    // --- MIC & AI SETUP ---
+    const micBtn = document.getElementById('micBtn');
+    const pulseRing = document.getElementById('pulseRing');
+    const micLabel = document.getElementById('micLabel');
+    const resultArea = document.getElementById('result');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = 'th-TH';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    let isRecording = false;
+
+    micBtn.onclick = () => { if(!isRecording) recognition.start(); else recognition.stop(); };
+
+    recognition.onstart = () => {
+      isRecording = true;
+      micBtn.classList.add('recording');
+      pulseRing.classList.remove('hidden');
+      micLabel.innerText = "เธเธณเธฅเธฑเธเธฃเธฑเธเธเธฑเธ...";
+      micLabel.classList.add('text-red-400');
+    };
+
+    recognition.onend = () => {
+      isRecording = false;
+      micBtn.classList.remove('recording');
+      pulseRing.classList.add('hidden');
+      micLabel.innerText = "เนเธ•เธฐเน€เธเธทเนเธญเน€เธฃเธดเนเธกเธเธนเธ”";
+      micLabel.classList.remove('text-red-400');
+      if(resultArea.value.trim().length > 0) {
+        analyzeBtn.disabled = false;
+        analyzeBtn.classList.remove('bg-slate-700', 'text-slate-400');
+        analyzeBtn.classList.add('bg-emerald-500', 'text-white');
+      }
+    };
+
+    recognition.onresult = (e) => {
+      let t = ''; for (let i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript;
+      resultArea.value = t;
+    };
+
+    function clearText() {
+      resultArea.value = '';
+      analyzeBtn.disabled = true;
+      analyzeBtn.classList.add('bg-slate-700', 'text-slate-400');
+      analyzeBtn.classList.remove('bg-emerald-500', 'text-white');
+      document.getElementById('reportContent').classList.add('hidden');
+      document.getElementById('emptyState').classList.remove('hidden');
+    }
+
+    // ==========================================
+    //  KNOWLEDGE BASE & SCENARIO LOGIC
+    // ==========================================
+    
+    const scenarios = [
+      {
+        id: 'academic',
+        keywords: ['เธชเธญเธ', 'เน€เธเธฃเธ”', 'เน€เธฃเธตเธขเธ', 'เธเธฒเธฃเธเนเธฒเธ', 'เธญเนเธฒเธเธซเธเธฑเธเธชเธทเธญ', 'เธกเธซเธฒเธงเธดเธ—เธขเธฒเธฅเธฑเธข', 'เธชเธญเธเธ•เธ', 'เธเธฐเนเธเธ'],
+        core: 'เธเธงเธฒเธกเธงเธดเธ•เธเธเธฑเธเธงเธฅเธ”เนเธฒเธเธเธฅเธเธฒเธฃเน€เธฃเธตเธขเธเนเธฅเธฐเธเธฒเธฃเธจเธถเธเธฉเธฒเธ•เนเธญ (Academic Stress)',
+        cause: 'เนเธฃเธเธเธ”เธ”เธฑเธเธเธฒเธเธเธงเธฒเธกเธเธฒเธ”เธซเธงเธฑเธเธเธญเธเธ•เธเน€เธญเธเธซเธฃเธทเธญเธเธฃเธญเธเธเธฃเธฑเธง เนเธฅเธฐเธเธงเธฒเธกเนเธกเนเธกเธฑเนเธเนเธเนเธเธเธฒเธฃเน€เธ•เธฃเธตเธขเธกเธ•เธฑเธงเธชเธญเธ',
+        solutions: [
+          'เธเธฑเธ”เธ•เธฒเธฃเธฒเธเน€เธงเธฅเธฒเธญเนเธฒเธเธซเธเธฑเธเธชเธทเธญเนเธซเนเธเธฑเธ”เน€เธเธ (Time Boxing)',
+          'เธเธฃเธถเธเธฉเธฒเธเธฃเธนเธเธฃเธฐเธเธณเธงเธดเธเธฒเน€เธเธทเนเธญเธเธญเธเธณเนเธเธฐเธเธณเนเธเธเธธเธ”เธ—เธตเนเธญเนเธญเธ',
+          'เนเธเธเธฑเธชเธ—เธตเนเธเธงเธฒเธกเธเนเธฒเธงเธซเธเนเธฒเน€เธฅเนเธเน เธเนเธญเธขเน เนเธ—เธเธเธงเธฒเธกเธชเธกเธเธนเธฃเธ“เนเนเธเธ',
+          'เธเธฑเธ”เธเธธเธขเธเธฑเธเธเธฃเธนเนเธเธฐเนเธเธงเน€เธฃเธทเนเธญเธเธเธฒเธฃเธงเธฒเธเนเธเธเธจเธถเธเธฉเธฒเธ•เนเธญ'
+        ]
+      },
+      {
+        id: 'family',
+        keywords: ['เธเนเธญ', 'เนเธกเน', 'เธ—เธตเนเธเนเธฒเธ', 'เธเธฃเธญเธเธเธฃเธฑเธง', 'เนเธ”เธเธ”เนเธฒ', 'เธ—เธฐเน€เธฅเธฒเธฐ', 'เนเธฅเนเธญเธญเธ', 'เนเธกเนเน€เธเนเธฒเนเธ', 'เธเธฑเธเธเธฑเธ'],
+        core: 'เธเธงเธฒเธกเธเธฑเธ”เนเธขเนเธเธ เธฒเธขเนเธเธเธฃเธญเธเธเธฃเธฑเธง (Family Conflict)',
+        cause: 'เธเนเธญเธเธงเนเธฒเธเธฃเธฐเธซเธงเนเธฒเธเธงเธฑเธข (Generation Gap) เนเธฅเธฐเธฃเธนเธเนเธเธเธเธฒเธฃเธชเธทเนเธญเธชเธฒเธฃเธ—เธตเนเนเธกเนเธ•เธฃเธเธเธฑเธ เธซเธฃเธทเธญเธเธงเธฒเธกเธเธฒเธ”เธซเธงเธฑเธเธ—เธตเนเธชเธนเธเน€เธเธดเธเนเธเธเธญเธเธเธนเนเธเธเธเธฃเธญเธ',
+        solutions: [
+          'เธซเธฒเธเธฑเธเธซเธงเธฐเน€เธงเธฅเธฒเธ—เธตเนเธญเธฒเธฃเธกเธ“เนเน€เธขเนเธเธฅเธเธ—เธฑเนเธเธชเธญเธเธเนเธฒเธขเน€เธเธทเนเธญเน€เธเธดเธ”เนเธเธเธธเธข',
+          'เนเธเน "I Message" เนเธเธเธฒเธฃเธชเธทเนเธญเธชเธฒเธฃ (เน€เธเนเธ "เธซเธเธนเธฃเธนเนเธชเธถเธ..." เนเธ—เธ "เนเธกเนเธ—เธณเนเธก...")',
+          'เธเธฃเธถเธเธฉเธฒเธเธฃเธนเธ—เธตเนเธเธฃเธถเธเธฉเธฒเน€เธเธทเนเธญเธเนเธงเธขเน€เธเนเธเธเธเธเธฅเธฒเธเนเธเธเธฒเธฃเน€เธเธฃเธเธฒ',
+          'เธซเธฒเธเธดเธเธเธฃเธฃเธกเธ—เธณเธฃเนเธงเธกเธเธฑเธเน€เธเธทเนเธญเธเธฃเธฐเธเธฑเธเธเธงเธฒเธกเธชเธฑเธกเธเธฑเธเธเน'
+        ]
+      },
+      {
+        id: 'social',
+        keywords: ['เน€เธเธทเนเธญเธ', 'เนเธเธ', 'เน€เธซเธเธฒ', 'เน€เธเนเธฒเธเธฑเธเธเธเธญเธทเนเธเนเธกเนเนเธ”เน', 'เนเธ”เธเนเธเธฅเนเธ', 'เธเธดเธเธ—เธฒ', 'เธเธฅเธธเนเธก', 'เน€เธฅเธดเธ', 'เธญเธเธซเธฑเธ'],
+        core: 'เธเธฑเธเธซเธฒเธเธงเธฒเธกเธชเธฑเธกเธเธฑเธเธเนเนเธฅเธฐเธเธฒเธฃเธเธฃเธฑเธเธ•เธฑเธงเธ—เธฒเธเธชเธฑเธเธเธก (Social & Relationship Issues)',
+        cause: 'เธเธงเธฒเธกเน€เธเนเธฒเนเธเธเธดเธ” เธเธฒเธฃเธชเธทเนเธญเธชเธฒเธฃเธ—เธตเนเธเธฅเธฒเธ”เน€เธเธฅเธทเนเธญเธ เธซเธฃเธทเธญเธเธฒเธฃเธ–เธนเธเธเธตเธ”เธเธฑเธเธญเธญเธเธเธฒเธเธเธฅเธธเนเธกเธชเธฑเธเธเธก (Social Exclusion)',
+        solutions: [
+          'เธ–เธญเธขเธญเธญเธเธกเธฒเธกเธญเธเธเธฑเธเธซเธฒเธญเธขเนเธฒเธเน€เธเนเธเธเธฅเธฒเธ เนเธกเนเนเธ—เธฉเธ•เธฑเธงเน€เธญเธเธเนเธฒเธขเน€เธ”เธตเธขเธง',
+          'เธเธฃเธถเธเธฉเธฒเน€เธเธทเนเธญเธเธชเธเธดเธ—เธ—เธตเนเนเธงเนเนเธเนเธ”เนเธซเธฃเธทเธญเธเธฃเธนเนเธเธฐเนเธเธง',
+          'เน€เธเนเธฒเธฃเนเธงเธกเธเธกเธฃเธกเธซเธฃเธทเธญเธเธดเธเธเธฃเธฃเธกเธ—เธตเนเธ•เธเน€เธญเธเธชเธเนเธเน€เธเธทเนเธญเน€เธเธญเน€เธเธทเนเ
